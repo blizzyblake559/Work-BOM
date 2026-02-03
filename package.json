@@ -1,0 +1,22 @@
+{
+  "name": "todo-cli",
+  "version": "1.0.0",
+  "description": "A simple command-line todo list tool",
+  "main": "src/index.js",
+  "bin": {
+    "todo": "./src/index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "todo": "node src/index.js"
+  },
+  "keywords": [
+    "todo",
+    "cli",
+    "task",
+    "productivity"
+  ],
+  "author": "",
+  "license": "MIT"
+}
