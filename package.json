@@ -1,22 +1,24 @@
 {
-  "name": "todo-cli",
+  "name": "metal-pricing-aggregator",
   "version": "1.0.0",
-  "description": "A simple command-line todo list tool",
-  "main": "src/index.js",
-  "bin": {
-    "todo": "./src/index.js"
-  },
+  "description": "Metal material pricing aggregator for manufacturing quoting - sheet, plate, bar, and tube pricing for carbon and stainless steel",
+  "main": "src/server.js",
   "type": "module",
   "scripts": {
-    "start": "node src/index.js",
-    "todo": "node src/index.js"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
   "keywords": [
-    "todo",
-    "cli",
-    "task",
-    "productivity"
+    "metal",
+    "pricing",
+    "steel",
+    "manufacturing",
+    "quoting"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-cron": "^3.0.3"
+  }
 }

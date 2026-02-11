@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metal Pricing Aggregator</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <h1><span>Metal</span> Pricing Aggregator</h1>
+    <div class="header-info">
+      <span id="source-info"></span>
+      <span id="last-updated"></span>
+      <button class="btn" id="btn-refresh" onclick="refreshPrices()">Refresh Prices</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="pricing" onclick="switchTab('pricing')">Pricing Table</button>
+      <button class="tab" data-tab="commodity" onclick="switchTab('commodity')">Commodity Inputs</button>
+      <button class="tab" data-tab="settings" onclick="switchTab('settings')">Markup Settings</button>
+      <button class="tab" data-tab="history" onclick="switchTab('history')">Price History</button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p style="margin-top: 0.75rem;">Loading pricing data...</p>
+    </div>
+
+    <!-- Tab: Pricing Table -->
+    <div id="tab-pricing" class="tab-content" style="display:none;">
+      <!-- Material type selector -->
+      <div style="display:flex; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btn-mat-carbon_steel" onclick="selectMaterial('carbon_steel')">Carbon / Mild Steel</button>
+        <button class="btn" id="btn-mat-stainless_steel" onclick="selectMaterial('stainless_steel')">Stainless Steel</button>
+      </div>
+
+      <div id="pricing-tables"></div>
+    </div>
+
+    <!-- Tab: Commodity Inputs -->
+    <div id="tab-commodity" class="tab-content" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2>Base Commodity Prices</h2>
+          <button class="btn btn-primary" onclick="saveCommodityPrices()">Save & Recalculate</button>
+        </div>
+        <div class="card-body">
+          <p style="font-size:0.813rem; color:var(--text-muted); margin-bottom:1rem;">
+            Enter current market prices from your suppliers, published indices (AMM, Platts, CRU), or metal service centers.
+            These base prices drive all product pricing calculations.
+          </p>
+          <div class="commodity-grid" id="commodity-inputs"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Current Commodity Snapshot</h2>
+        </div>
+        <div class="card-body">
+          <div class="commodity-grid" id="commodity-display"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Markup Settings -->
+    <div id="tab-settings" class="tab-content" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2>Markup Configuration</h2>
+          <button class="btn btn-primary" onclick="saveMarkups()">Save Markups</button>
+        </div>
+        <div class="card-body">
+          <p style="font-size:0.813rem; color:var(--text-muted); margin-bottom:1.25rem;">
+            Set your markup percentage for each material type. This is applied on top of the base cost to calculate your sell price.
+          </p>
+          <div class="settings-grid">
+            <div class="setting-group">
+              <label>Carbon / Mild Steel Markup (%)</label>
+              <input type="number" id="markup-carbon" min="0" max="200" step="0.5" value="25">
+              <div class="hint">Applied to all carbon steel products (A36, 1018, 1045, A569)</div>
+            </div>
+            <div class="setting-group">
+              <label>Stainless Steel Markup (%)</label>
+              <input type="number" id="markup-stainless" min="0" max="200" step="0.5" value="30">
+              <div class="hint">Applied to all stainless steel products (304, 316, 430)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Price History -->
+    <div id="tab-history" class="tab-content" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2>Price Trend - Carbon Steel A36 Sheet ($/lb)</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" id="chart-carbon"></div>
+          <div class="chart-labels" id="chart-carbon-labels"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Price Trend - Stainless 304 Sheet ($/lb)</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" id="chart-stainless"></div>
+          <div class="chart-labels" id="chart-stainless-labels"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Override Modal -->
+  <div class="modal-overlay hidden" id="override-modal">
+    <div class="modal">
+      <h3>Set Price Override</h3>
+      <p id="override-product" style="font-size:0.813rem; color:var(--text-muted); margin-bottom:1rem;"></p>
+      <div class="setting-group">
+        <label>Override Price ($/lb)</label>
+        <input type="number" id="override-price" min="0" step="0.01" placeholder="e.g. 0.55">
+        <div class="hint">Leave blank and click Remove to revert to calculated price</div>
+      </div>
+      <input type="hidden" id="override-key">
+      <div class="modal-actions">
+        <button class="btn" onclick="removeOverride()">Remove Override</button>
+        <button class="btn" onclick="closeOverrideModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveOverride()">Save Override</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
